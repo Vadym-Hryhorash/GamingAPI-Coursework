@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GamingDb</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <span class="logo">Матчі</span>
+        <nav>
+            <a asp-controller="Team" asp-action="Index">Команди</a>
+            <a asp-controller="MatchResult" asp-action="Index">Результати матчів</a>
+        </nav>
+    </header>
+    <main>
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="error-message">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+        @RenderBody()
+    </main>
+    <footer></footer>
+</body>
+</html>

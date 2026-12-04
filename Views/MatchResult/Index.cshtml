@@ -1,0 +1,118 @@
+@model IEnumerable<Data.Models.MatchResult>
+@{
+    var teamNames = (Dictionary<int, string>)ViewBag.TeamNames;
+    Func<int, string> nameOf = id => teamNames.TryGetValue(id, out var n) ? n : "—";
+    ViewData["Title"] = "Результати матчів";
+}
+
+<div>
+    <div id="createMatchForm" style="display: none; margin-bottom: 40px;">
+        <h2>Додати результат матчу</h2>
+
+        <div class="form-body">
+            <form asp-controller="MatchResult" asp-action="Create" method="post">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="TeamOneId">Команда 1 *</label>
+                        <select id="TeamOneId" name="TeamOneId" required>
+                            <option value="">Оберіть команду</option>
+                            @foreach (var team in teamNames)
+                            {
+                                <option value="@team.Key">@team.Value</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="TeamTwoId">Команда 2 *</label>
+                        <select id="TeamTwoId" name="TeamTwoId" required>
+                            <option value="">Оберіть команду</option>
+                            @foreach (var team in teamNames)
+                            {
+                                <option value="@team.Key">@team.Value</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="TeamOneScore">Рахунок команди 1 *</label>
+                        <input type="number" id="TeamOneScore" name="TeamOneScore" min="0" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="TeamTwoScore">Рахунок команди 2 *</label>
+                        <input type="number" id="TeamTwoScore" name="TeamTwoScore" min="0" value="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="PlayedAt">Дата та час матчу *</label>
+                        <input type="datetime-local" id="PlayedAt" name="PlayedAt" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="button cancel-button" onclick="toggleForm()">Скасувати</button>
+                    <button type="submit" class="button submit-button">Зберегти матч</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="header">
+        <h2>Результати матчів</h2>
+        <div class="header-actions">
+            <form asp-controller="MatchResult" asp-action="DeleteAll" method="post" onsubmit="return confirm('Видалити всі результати матчів?');">
+                <button type="submit" class="button danger-button">Видалити всі</button>
+            </form>
+            <button class="add-button" onclick="toggleForm()">+ Додати матч</button>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Команда 1</th>
+                <th>Рахунок</th>
+                <th>Команда 2</th>
+                <th>Дата</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@nameOf(item.TeamOneId)</td>
+                    <td>@item.TeamOneScore : @item.TeamTwoScore</td>
+                    <td>@nameOf(item.TeamTwoId)</td>
+                    <td>@item.PlayedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td class="actions">
+                        <a asp-controller="MatchResult" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 Перегляд</a>
+                        <form asp-controller="MatchResult" asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Видалити результат матчу?');"><button type="submit" class="delete-button">🗑</button></form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleForm() {
+        var form = document.getElementById("createMatchForm");
+        if (form.style.display === "none")
+        {
+            form.style.display = "block";
+        }
+        else
+        {
+            form.style.display = "none";
+        }
+    }
+</script>

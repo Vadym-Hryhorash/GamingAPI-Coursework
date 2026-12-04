@@ -1,0 +1,43 @@
+@model IEnumerable<Data.Models.MatchResult>
+@{
+    var team = (Team)ViewBag.Team;
+    var teamNames = (Dictionary<int, string>)ViewBag.TeamNames;
+    Func<int, string> nameOf = id => teamNames.TryGetValue(id, out var n) ? n : "—";
+    ViewData["Title"] = "Матчі команди";
+}
+
+<div>
+    <div class="header">
+        <h2>Матчі команди: @team.Name</h2>
+        <div class="div-buttons">
+            <a asp-controller="Team" asp-action="Details" asp-route-id="@team.Id" class="back-button" style="text-decoration: none;">← До команди</a>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Команда 1</th>
+                <th>Рахунок</th>
+                <th>Команда 2</th>
+                <th>Дата</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@nameOf(item.TeamOneId)</td>
+                    <td>@item.TeamOneScore : @item.TeamTwoScore</td>
+                    <td>@nameOf(item.TeamTwoId)</td>
+                    <td>@item.PlayedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td class="actions">
+                        <a asp-controller="MatchResult" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 Перегляд</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

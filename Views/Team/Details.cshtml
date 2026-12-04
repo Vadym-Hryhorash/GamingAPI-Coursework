@@ -1,0 +1,111 @@
+@model Data.Models.Team
+@{
+    ViewData["Title"] = "Картка команди";
+    var stats = ViewBag.Stats as TeamStatsViewModel ?? new TeamStatsViewModel();
+}
+
+<div>
+    <div class="header">
+        <h2>Картка команди: @Model.Name</h2>
+        <div class="div-buttons">
+            <a class="back-button" style="text-decoration: none;" onclick="toggleForm()">Редагувати</a>
+            <a asp-controller="Team" asp-action="MatchResults" asp-route-id="@Model.Id" class="back-button" style="text-decoration: none;">Матчі команди</a>
+            <a asp-controller="Team" asp-action="Index" class="back-button" style="text-decoration: none;">← До списку</a>
+        </div>
+    </div>
+
+    <div id="editTeamForm" style="display: none; margin-bottom: 40px;">
+        <h2 style="margin-top: 20px">Редагувати дані</h2>
+
+        <div class="form-body">
+            <form asp-controller="Team" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+                <div class="form-group">
+                    <label for="Name">Назва</label>
+                    <input type="text" id="Name" name="Name" value="@Model.Name" maxlength="100" required>
+                </div>
+
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="form-actions">
+                    <button type="button" class="button cancel-button" onclick="toggleForm()">Скасувати</button>
+                    <button type="submit" class="button submit-button">Зберегти зміни</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div id="infoCard" class="content-body">
+
+        <div class="info-card">
+            <h3>Інформація про команду</h3>
+
+            <div class="data-row">
+                <span class="data-label">ID Команди</span>
+                <span class="data-value">@Model.Id</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Назва</span>
+                <span class="data-value">@Model.Name</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Створена</span>
+                <span class="data-value">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+        </div>
+        <div class="info-card">
+            <h3>Статистика команди</h3>
+
+            <div class="data-row">
+                <span class="data-label">Зіграно матчів</span>
+                <span id="stat-total" class="data-value">@stats.TotalMatches</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Перемоги / Нічиї / Поразки</span>
+                <span id="stat-wdl" class="data-value">@stats.Wins / @stats.Draws / @stats.Losses</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Winrate</span>
+                <span id="stat-winrate" class="data-value">@stats.WinRate%</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Турнірні очки</span>
+                <span id="stat-points" class="data-value">@stats.Points</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Рахунок команди / Рахунок противників (Різниця)</span>
+                <span id="stat-score-diff" class="data-value">@stats.Scored : @stats.Conceded (@(stats.ScoreDifference >= 0 ? "+" : "")@stats.ScoreDifference)</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Поточна серія</span>
+                <span id="stat-streak" class="data-value">@stats.CurrentStreak</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleForm() {
+        var form = document.getElementById("editTeamForm");
+        var card = document.getElementById("infoCard");
+        if (form.style.display === "none")
+        {
+            form.style.display = "block";
+            card.style.display = "none";
+        }
+        else
+        {
+            form.style.display = "none";
+            card.style.display = "grid";
+        }
+    }
+</script>
