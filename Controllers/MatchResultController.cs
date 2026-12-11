@@ -43,7 +43,7 @@ namespace Controllers
         {
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = $"Помилка форми: {GetModelErrors()}";
+                TempData["ErrorMessage"] = $"Form error: {GetModelErrors()}";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -69,7 +69,7 @@ namespace Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = $"Помилка форми: {GetModelErrors()}";
+                TempData["ErrorMessage"] = $"Form error: {GetModelErrors()}";
                 return RedirectToAction(nameof(Details), new { id });
             }
 

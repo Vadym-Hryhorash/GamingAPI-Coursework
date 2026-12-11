@@ -2,29 +2,29 @@
 @{
     var teamNames = (Dictionary<int, string>)ViewBag.TeamNames;
     Func<int, string> nameOf = id => teamNames.TryGetValue(id, out var n) ? n : "—";
-    ViewData["Title"] = "Картка матчу";
+    ViewData["Title"] = "Match Card";
 }
 
 <div>
     <div class="header">
-        <h2>Матч: @nameOf(Model.TeamOneId) — @nameOf(Model.TeamTwoId)</h2>
+        <h2>Match: @nameOf(Model.TeamOneId) — @nameOf(Model.TeamTwoId)</h2>
         <div class="div-buttons">
-            <a class="back-button" style="text-decoration: none;" onclick="toggleForm()">Редагувати</a>
-            <a asp-controller="MatchResult" asp-action="Index" class="back-button" style="text-decoration: none;">← До списку</a>
+            <a class="back-button" style="text-decoration: none;" onclick="toggleForm()">Edit</a>
+            <a asp-controller="MatchResult" asp-action="Index" class="back-button" style="text-decoration: none;">← Back to List</a>
         </div>
     </div>
 
     <div id="editMatchForm" style="display: none; margin-bottom: 40px;">
-        <h2 style="margin-top: 20px">Редагувати дані</h2>
+        <h2 style="margin-top: 20px">Edit Details</h2>
 
         <div class="form-body">
             <form asp-controller="MatchResult" asp-action="Edit" asp-route-id="@Model.Id" method="post">
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="TeamOneId">Команда 1</label>
+                        <label for="TeamOneId">Team 1</label>
                         <select id="TeamOneId" name="TeamOneId" required>
-                            <option value="">Оберіть команду</option>
+                            <option value="">Select a team</option>
                             @foreach (var team in teamNames)
                             {
                                 <option value="@team.Key" selected="@(team.Key == Model.TeamOneId)">@team.Value</option>
@@ -33,9 +33,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="TeamTwoId">Команда 2</label>
+                        <label for="TeamTwoId">Team 2</label>
                         <select id="TeamTwoId" name="TeamTwoId" required>
-                            <option value="">Оберіть команду</option>
+                            <option value="">Select a team</option>
                             @foreach (var team in teamNames)
                             {
                                 <option value="@team.Key" selected="@(team.Key == Model.TeamTwoId)">@team.Value</option>
@@ -46,19 +46,19 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="TeamOneScore">Рахунок команди 1</label>
+                        <label for="TeamOneScore">Team 1 Score</label>
                         <input type="number" id="TeamOneScore" name="TeamOneScore" min="0" value="@Model.TeamOneScore" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="TeamTwoScore">Рахунок команди 2</label>
+                        <label for="TeamTwoScore">Team 2 Score</label>
                         <input type="number" id="TeamTwoScore" name="TeamTwoScore" min="0" value="@Model.TeamTwoScore" required>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="PlayedAt">Дата та час матчу</label>
+                        <label for="PlayedAt">Match Date and Time</label>
                         <input type="datetime-local" id="PlayedAt" name="PlayedAt" value="@Model.PlayedAt.ToString("yyyy-MM-ddTHH:mm")" required>
                     </div>
                 </div>
@@ -66,8 +66,8 @@
                 <input type="hidden" name="Id" value="@Model.Id" />
 
                 <div class="form-actions">
-                    <button type="button" class="button cancel-button" onclick="toggleForm()">Скасувати</button>
-                    <button type="submit" class="button submit-button">Зберегти зміни</button>
+                    <button type="button" class="button cancel-button" onclick="toggleForm()">Cancel</button>
+                    <button type="submit" class="button submit-button">Save Changes</button>
                 </div>
 
             </form>
@@ -77,29 +77,29 @@
     <div id="infoCard" class="content-body">
 
         <div class="info-card">
-            <h3>Інформація про матч</h3>
+            <h3>Match Information</h3>
 
             <div class="data-row">
-                <span class="data-label">ID Матчу</span>
+                <span class="data-label">Match ID</span>
                 <span class="data-value">@Model.Id</span>
             </div>
 
             <div class="data-row">
-                <span class="data-label">Дата та час</span>
+                <span class="data-label">Date and Time</span>
                 <span class="data-value">@Model.PlayedAt.ToString("dd.MM.yyyy HH:mm")</span>
             </div>
         </div>
 
         <div class="info-card">
-            <h3>Результат</h3>
+            <h3>Result</h3>
 
             <div class="data-row">
-                <span class="data-label">Команда 1 (ID: @Model.TeamOneId)</span>
+                <span class="data-label">Team 1 (ID: @Model.TeamOneId)</span>
                 <span class="data-value">@nameOf(Model.TeamOneId): @Model.TeamOneScore</span>
             </div>
 
             <div class="data-row">
-                <span class="data-label">Команда 2 (ID: @Model.TeamTwoId)</span>
+                <span class="data-label">Team 2 (ID: @Model.TeamTwoId)</span>
                 <span class="data-value">@nameOf(Model.TeamTwoId): @Model.TeamTwoScore</span>
             </div>
         </div>

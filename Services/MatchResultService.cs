@@ -12,8 +12,12 @@ namespace Services
         private readonly IRepository<MatchResult> _matchRepository;
         private readonly IRepository<Team> _teamRepository;
 
-        public MatchResultService(IRepository<MatchResult> matchRepository, IRepository<Team> teamRepository)
+        private readonly IRepository<Player> _playerRepository;
+        public const int MaxScore = 99;
+
+        public MatchResultService(IRepository<MatchResult> matchRepository, IRepository<Team> teamRepository, IRepository<Player> playerRepository)
         {
+            _playerRepository = playerRepository;
             _matchRepository = matchRepository;
             _teamRepository = teamRepository;
         }
@@ -57,6 +61,10 @@ namespace Services
             {
                 throw new KeyNotFoundException($"Team is not found.");
             }
+            ValidateScoreAndDate(matchResult);
+            EnsureRosterIsFull(teamOne);
+            EnsureRosterIsFull(teamTwo);
+
             _matchRepository.Add(matchResult);
             _matchRepository.SaveChanges();
 
@@ -79,6 +87,7 @@ namespace Services
             {
                 throw new KeyNotFoundException("Team cant be found.");
             }
+            ValidateScoreAndDate(matchResult);
 
             existingMatch.TeamOneId = matchResult.TeamOneId;
             existingMatch.TeamTwoId = matchResult.TeamTwoId;
@@ -150,6 +159,27 @@ namespace Services
                 CurrentStreak = $"{streakCount}{latestOutcome}"
             };
         }
+        private static void ValidateScoreAndDate(MatchResult m)
+        {
+            if (m.TeamOneScore < 0 || m.TeamOneScore > MaxScore || m.TeamTwoScore < 0 || m.TeamTwoScore > MaxScore)
+            {
+                throw new ArgumentException($"Score must be between 0 and {MaxScore}.");
+            }
+
+            if (m.PlayedAt > DateTime.Now)
+            {
+                throw new ArgumentException("Match date cant be in the future.");
+            }
+        }
+
+        private void EnsureRosterIsFull(Team team)
+        {
+            if (_playerRepository.Find(p => p.TeamId == team.Id).Count() < PlayerService.MinRosterSize)
+            {
+                throw new ArgumentException($"Team '{team.Name}' has less than {PlayerService.MinRosterSize} players.");
+            }
+        }
+
         private string GetOutcome(MatchResult m, int teamId)
         {
             int myScore = m.TeamOneId == teamId ? m.TeamOneScore : m.TeamTwoScore;

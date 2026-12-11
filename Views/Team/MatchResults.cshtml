@@ -3,25 +3,25 @@
     var team = (Team)ViewBag.Team;
     var teamNames = (Dictionary<int, string>)ViewBag.TeamNames;
     Func<int, string> nameOf = id => teamNames.TryGetValue(id, out var n) ? n : "—";
-    ViewData["Title"] = "Матчі команди";
+    ViewData["Title"] = "Team Matches";
 }
 
 <div>
     <div class="header">
-        <h2>Матчі команди: @team.Name</h2>
+        <h2>Team Matches: @team.Name</h2>
         <div class="div-buttons">
-            <a asp-controller="Team" asp-action="Details" asp-route-id="@team.Id" class="back-button" style="text-decoration: none;">← До команди</a>
+            <a asp-controller="Team" asp-action="Details" asp-route-id="@team.Id" class="back-button" style="text-decoration: none;">← Back to Team</a>
         </div>
     </div>
     <table>
         <thead>
             <tr>
                 <th style="width: 50px;">ID</th>
-                <th>Команда 1</th>
-                <th>Рахунок</th>
-                <th>Команда 2</th>
-                <th>Дата</th>
-                <th>Дії</th>
+                <th>Team 1</th>
+                <th>Score</th>
+                <th>Team 2</th>
+                <th>Date</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -34,7 +34,7 @@
                     <td>@nameOf(item.TeamTwoId)</td>
                     <td>@item.PlayedAt.ToString("dd.MM.yyyy HH:mm")</td>
                     <td class="actions">
-                        <a asp-controller="MatchResult" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 Перегляд</a>
+                        <a asp-controller="MatchResult" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 View</a>
                     </td>
                 </tr>
             }

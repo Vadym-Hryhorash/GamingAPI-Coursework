@@ -1,4 +1,4 @@
-using Data.Models;
+﻿using Data.Models;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using System.Diagnostics;
@@ -10,10 +10,12 @@ namespace Controllers
     {
         private readonly ITeamService _teamService;
         private readonly IMatchResultService _matchResultService;
+        private readonly IPlayerService _playerService;
         public string? sortBy = null;
 
-        public TeamController(ITeamService teamService, IMatchResultService matchResultService)
+        public TeamController(ITeamService teamService, IMatchResultService matchResultService, IPlayerService playerService)
         {
+            _playerService = playerService;
             _teamService = teamService;
             _matchResultService = matchResultService;
         }
@@ -47,6 +49,8 @@ namespace Controllers
             {
                 Team team = _teamService.GetTeamById(id);
                 ViewBag.Stats = _matchResultService.GetTeamStats(id);
+                ViewBag.Players = _playerService.GetPlayersByTeamId(id);
+                ViewBag.OtherTeams = _teamService.GetAllTeams().Where(t => t.Id != id).ToList();
                 return View(team);
             }
             catch (KeyNotFoundException)
@@ -78,7 +82,7 @@ namespace Controllers
         {
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = $"Помилка форми: {GetModelErrors()}";
+                TempData["ErrorMessage"] = $"Form error: {GetModelErrors()}";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -103,7 +107,7 @@ namespace Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = $"Помилка форми: {GetModelErrors()}";
+                TempData["ErrorMessage"] = $"Form error: {GetModelErrors()}";
                 return RedirectToAction(nameof(Details), new { id });
             }
 

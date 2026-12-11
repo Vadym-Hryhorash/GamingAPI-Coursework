@@ -1,25 +1,25 @@
 @model IEnumerable<Data.Models.Team>
 @{
-    ViewData["Title"] = "Команди";
+    ViewData["Title"] = "Teams";
     var statsDictionary = ViewBag.TeamStats as Dictionary<int, TeamStatsViewModel> ?? new();
     string? currentSort = ViewBag.CurrentSort as string;
 }
 
 <div>
     <div id="createTeamForm" style="display: none; margin-bottom: 40px;">
-        <h2>Додати нову команду</h2>
+        <h2>Add New Team</h2>
 
         <div class="form-body">
             <form asp-controller="Team" asp-action="Create" method="post">
 
                 <div class="form-group">
-                    <label for="Name">Назва *</label>
-                    <input type="text" id="Name" name="Name" placeholder="Введіть назву команди" maxlength="100" required>
+                    <label for="Name">Name *</label>
+                    <input type="text" id="Name" name="Name" placeholder="Enter team name" maxlength="100" required>
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="button cancel-button" onclick="toggleForm()">Скасувати</button>
-                    <button type="submit" class="button submit-button">Зберегти команду</button>
+                    <button type="button" class="button cancel-button" onclick="toggleForm()">Cancel</button>
+                    <button type="submit" class="button submit-button">Save Team</button>
                 </div>
 
             </form>
@@ -27,32 +27,32 @@
     </div>
 
     <div class="header">
-        <h2>Управління командами</h2>
+        <h2>Team Management</h2>
         <div class="header-actions">
             @if (currentSort == "wins")
             {
-                <a id="sortByWinsBtn" asp-controller="Team" asp-action="Index" class="back-button" style="text-decoration: none;">✕ Скинути сортування</a>
+                <a id="sortByWinsBtn" asp-controller="Team" asp-action="Index" class="back-button" style="text-decoration: none;">✕ Reset Sorting</a>
             }
             else
             {
-                <a id="sortByWinsBtn" asp-controller="Team" asp-action="Index" asp-route-sortBy="wins" class="back-button" style="text-decoration: none;">🏆 За перемогами</a>
+                <a id="sortByWinsBtn" asp-controller="Team" asp-action="Index" asp-route-sortBy="wins" class="back-button" style="text-decoration: none;">🏆 Sort by Wins</a>
             }
-            <form asp-controller="Team" asp-action="DeleteAll" method="post" onsubmit="return confirm('Видалити всі команди?');">
-                <button type="submit" class="button danger-button">Видалити всі</button>
+            <form asp-controller="Team" asp-action="DeleteAll" method="post" onsubmit="return confirm('Delete all teams?');">
+                <button type="submit" class="button danger-button">Delete All</button>
             </form>
-            <button class="add-button" onclick="toggleForm()">+ Додати команду</button>
+            <button class="add-button" onclick="toggleForm()">+ Add Team</button>
         </div>
     </div>
     <table id="teamsTable">
         <thead>
             <tr>
                 <th style="width: 50px;">ID</th>
-                <th>Назва</th>
-                <th>Матчі</th>
-                <th>Перемоги</th>
+                <th>Name</th>
+                <th>Matches</th>
+                <th>Wins</th>
                 <th>Winrate</th>
-                <th>Створена</th>
-                <th>Дії</th>
+                <th>Created</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -67,9 +67,9 @@
                     <td>@st.WinRate%</td>
                     <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
                     <td class="actions">
-                        <a asp-controller="Team" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 Перегляд</a>
-                        <a asp-controller="Team" asp-action="MatchResults" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">⚽ Матчі</a>
-                        <form asp-controller="Team" asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Видалити команду?');">
+                        <a asp-controller="Team" asp-action="Details" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">👁 View</a>
+                        <a asp-controller="Team" asp-action="MatchResults" asp-route-id="@item.Id" class="view-button" style="text-decoration: none;">⚽ Matches</a>
+                        <form asp-controller="Team" asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this team?');">
                             <button type="submit" class="delete-button">🗑</button>
                         </form>
                     </td>

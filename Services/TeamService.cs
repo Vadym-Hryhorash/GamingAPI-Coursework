@@ -8,8 +8,10 @@ namespace Services
     public class TeamService : ITeamService
     {
         private IRepository<Team> _repository;
-        public TeamService(IRepository<Team> repository)
+        private readonly IRepository<Player> _playerRepository;
+        public TeamService(IRepository<Team> repository, IRepository<Player> playerRepository)
         {
+            _playerRepository = playerRepository;
             _repository = repository;
         }
 
@@ -71,6 +73,10 @@ namespace Services
             {
                 team.IsDeleted = true;
                 _repository.Update(team);
+                foreach (var player in _playerRepository.Find(p => p.TeamId == id).ToList())
+                {
+                    _playerRepository.Delete(player);
+                }
                 _repository.SaveChanges();
             }
 
@@ -78,6 +84,7 @@ namespace Services
 
         public void DeleteAllTeams()
         {
+            _playerRepository.GetAll().ExecuteDelete();
             _repository.GetAll().ExecuteUpdate(t => t.SetProperty(team => team.IsDeleted, true));
         }
     }

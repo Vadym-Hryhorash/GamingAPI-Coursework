@@ -54,6 +54,32 @@ namespace Coursework_GamingAPI.Migrations
                     b.ToTable("MatchResults");
                 });
 
+            modelBuilder.Entity("Data.Models.Player", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Age")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nickname")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("Players");
+                });
+
             modelBuilder.Entity("Data.Models.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -89,6 +115,15 @@ namespace Coursework_GamingAPI.Migrations
                     b.HasOne("Data.Models.Team", null)
                         .WithMany()
                         .HasForeignKey("TeamTwoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Models.Player", b =>
+                {
+                    b.HasOne("Data.Models.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
