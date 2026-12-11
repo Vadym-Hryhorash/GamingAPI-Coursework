@@ -32,6 +32,7 @@ namespace Services
 
         public Team CreateTeam(Team team)
         {
+            team.Name = team.Name.Trim();
             if (string.IsNullOrWhiteSpace(team.Name))
             {
                 throw new ArgumentException("Team name cant be empty.");
